@@ -1,17 +1,23 @@
 # TravelPlan DSL - ANTLR + Python
 
-parser/
-examples/
-tests/
-src/
+# Python cache
 __pycache__/
 *.pyc
 *.pyo
 *.egg-info/
 .pytest_cache/
+
+# Logs
 *.log
-*.txt
-*.json
-!requirements.txt
+
+# Generated output files (keep examples)
+examples/*_report.txt
+examples/*_output.json
+
+# IDE
 .vscode/
 .idea/
+
+# OS
+.DS_Store
+Thumbs.db
