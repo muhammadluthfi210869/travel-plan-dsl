@@ -1,0 +1,17 @@
+# TravelPlan DSL - ANTLR + Python
+
+parser/
+examples/
+tests/
+src/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+*.log
+*.txt
+*.json
+!requirements.txt
+.vscode/
+.idea/
