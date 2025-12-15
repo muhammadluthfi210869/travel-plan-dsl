@@ -83,4 +83,4 @@ class JSONGenerator:
         json_output = self.generate(perjalanan, pretty)
         with open(filename, 'w', encoding='utf-8') as f:
             f.write(json_output)
-        print(f"✅ JSON berhasil disimpan ke: {filename}")
+        print(f"[OK] JSON berhasil disimpan ke: {filename}")

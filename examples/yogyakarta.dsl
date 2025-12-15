@@ -1,6 +1,6 @@
 Perjalanan: Yogyakarta
-Mulai: 1 Maret 2026
-Selesai: 5 Maret 2026
+Mulai: 5 Maret 2026
+Selesai: 6 Maret 2026
 
 Aktivitas: Mengunjungi Candi Borobudur
 WaktuMulai: 08:00
@@ -16,8 +16,8 @@ Durasi: 60
 
 Transportasi: Kereta Api
 Detail: Argo Lawu Eksekutif
-Berangkat: 19:30
-Tiba: 06:00
+Berangkat: 06:00
+Tiba: 07:00
 
 Transportasi: Rental Mobil
 Detail: Toyota Avanza
@@ -26,5 +26,5 @@ Tiba: 20:00
 
 Akomodasi: Hotel Tentrem
 Alamat: Jalan Malioboro 10
-CheckIn: 14:00
+CheckIn: 11:00
 CheckOut: 12:00

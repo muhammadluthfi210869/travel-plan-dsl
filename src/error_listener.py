@@ -86,30 +86,30 @@ class TravelPlanErrorListener(ErrorListener):
         return self.errors
     
     def print_errors(self):
-        """Print semua error dengan format yang rapi dan emoji"""
+        """Print semua error dengan format yang rapi"""
         if not self.errors:
-            print("✅ Tidak ada kesalahan sintaks.")
+            print("[OK] Tidak ada kesalahan sintaks.")
             return
         
         print()
         print("=" * 60)
-        print("❌ KESALAHAN SINTAKS DITEMUKAN")
+        print("[X] KESALAHAN SINTAKS DITEMUKAN")
         print("=" * 60)
         print()
-        print(f"⚠️  Ditemukan {len(self.errors)} kesalahan sintaks:\n")
+        print(f"[!] Ditemukan {len(self.errors)} kesalahan sintaks:\n")
         
         for idx, error in enumerate(self.errors, 1):
-            print(f"  {idx}. ❌ {error}")
+            print(f"  {idx}. [X] {error}")
             if error.offending_symbol:
-                print(f"      └─ Token bermasalah: '{error.offending_symbol}'")
+                print(f"      +-- Token bermasalah: '{error.offending_symbol}'")
             print()
         
         print("-" * 60)
-        print("💡 Tips: Periksa kembali format DSL Anda.")
-        print("   Pastikan setiap keyword diikuti dengan ':' dan nilai.")
-        print("   Contoh format yang benar:")
-        print("   Perjalanan: Bali")
-        print("   Mulai: 25 Desember 2025")
-        print("   Selesai: 30 Desember 2025")
+        print("[i] Tips: Periksa kembali format DSL Anda.")
+        print("    Pastikan setiap keyword diikuti dengan ':' dan nilai.")
+        print("    Contoh format yang benar:")
+        print("    Perjalanan: Bali")
+        print("    Mulai: 25 Desember 2025")
+        print("    Selesai: 30 Desember 2025")
         print("-" * 60)
         print()

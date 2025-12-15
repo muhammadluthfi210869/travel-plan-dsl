@@ -1,0 +1,35 @@
+{
+  "perjalanan": {
+    "tujuan": "Bandung",
+    "tanggalMulai": "15 April 2026",
+    "tanggalSelesai": "17 April 2026",
+    "aktivitas": [
+      {
+        "namaKegiatan": "Hiking Gunung Tangkuban Perahu",
+        "waktuMulai": "06:00",
+        "durasi": 300
+      },
+      {
+        "namaKegiatan": "Wisata Kuliner",
+        "waktuMulai": "18:00",
+        "durasi": 120
+      }
+    ],
+    "transportasi": [
+      {
+        "jenisKendaraan": "Mobil Pribadi",
+        "detail": "Honda CRV Putih",
+        "waktuBerangkat": "05:00",
+        "waktuTiba": "08:00"
+      }
+    ],
+    "akomodasi": [
+      {
+        "namaHotel": "The Trans Luxury Hotel",
+        "alamat": "Jalan Gatot Subroto 289",
+        "checkIn": "14:00",
+        "checkOut": "18:00"
+      }
+    ]
+  }
+}

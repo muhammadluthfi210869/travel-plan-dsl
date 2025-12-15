@@ -1,6 +1,6 @@
 """
 Main script untuk DSL Perencanaan Perjalanan
-Menjalankan parser, validator, dan generator
+STRICT MODE: Fail-Fast Implementation
 """
 
 import sys
@@ -17,151 +17,122 @@ from src.error_listener import TravelPlanErrorListener
 
 def parse_dsl_file(filename: str):
     """
-    Parse file DSL dan return object Perjalanan
-    
-    Args:
-        filename: Path ke file DSL
-    
-    Returns:
-        Object Perjalanan atau None jika error
+    Parse file DSL dengan Strict Error Handling
+    Returns: Object Perjalanan atau None jika error
     """
     try:
-        # Baca file
         input_stream = FileStream(filename, encoding='utf-8')
         
-        # Lexer
+        # 1. Lexer Setup
         lexer = TravelPlanLexer(input_stream)
-        
-        # Create custom error listener untuk lexer
-        lexer_error_listener = TravelPlanErrorListener()
-        lexer.removeErrorListeners()  # Remove default console error listener
-        lexer.addErrorListener(lexer_error_listener)
+        lexer.removeErrorListeners()
+        lexer_listener = TravelPlanErrorListener()
+        lexer.addErrorListener(lexer_listener)
         
         stream = CommonTokenStream(lexer)
         
-        # Parser
+        # 2. Parser Setup
         parser = TravelPlanParser(stream)
+        parser.removeErrorListeners()
+        parser_listener = TravelPlanErrorListener()
+        parser.addErrorListener(parser_listener)
         
-        # Create custom error listener untuk parser
-        parser_error_listener = TravelPlanErrorListener()
-        parser.removeErrorListeners()  # Remove default console error listener
-        parser.addErrorListener(parser_error_listener)
-        
-        # Parse
+        # 3. Parse Tree Creation
         tree = parser.program()
         
-        # Check for lexer errors
-        if lexer_error_listener.has_errors():
-            print("\n❌ KESALAHAN PADA TOKENISASI (LEXER)")
-            lexer_error_listener.print_errors()
+        # 4. STRICT CHECK: Syntax Errors
+        # Jika ada error sedikitpun di Lexer atau Parser, BERHENTI.
+        if lexer_listener.has_errors():
+            print("\n[X] GAGAL: Terdeteksi kesalahan token (Lexer).")
+            lexer_listener.print_errors()
+            return None
+            
+        if parser_listener.has_errors():
+            print("\n[X] GAGAL: Terdeteksi kesalahan struktur (Parser).")
+            parser_listener.print_errors()
             return None
         
-        # Check for parser errors BEFORE visiting the tree
-        if parser_error_listener.has_errors():
-            parser_error_listener.print_errors()
-            return None
-        
-        # Visitor - convert parse tree ke Python object (only if no errors)
+        # 5. Visitor (Hanya jalan jika Syntax bersih)
         visitor = TravelPlanDSLVisitor()
         perjalanan = visitor.visit(tree)
         
         return perjalanan
     
-    except FileNotFoundError:
-        print(f"❌ File tidak ditemukan: {filename}")
-        return None
     except Exception as e:
-        print(f"❌ Error tidak terduga saat parsing: {e}")
+        print(f"[X] System Error: {e}")
         return None
 
 
 def main():
-    """Main function"""
     print("=" * 70)
-    print("🌍 DSL PERENCANAAN PERJALANAN - ANTLR + Python")
+    print("[*] TRAVELPLAN DSL COMPILER")
+    print("    Mode: Strict Validation (Fail-Fast)")
     print("=" * 70)
-    print()
     
-    # Check argument
+    # Argumen Check
     if len(sys.argv) < 2:
         print("Usage: python main.py <file.dsl>")
-        print("Example: python main.py examples/contoh.dsl")
         sys.exit(1)
     
     input_file = sys.argv[1]
-    
-    # Check file exists
     if not os.path.exists(input_file):
-        print(f"❌ File tidak ditemukan: {input_file}")
+        print(f"[X] File tidak ditemukan: {input_file}")
         sys.exit(1)
     
-    print(f"📂 Membaca file: {input_file}")
-    print()
-    
-    # 1. PARSING
-    print("🔍 Step 1: Parsing DSL...")
+    print(f"\n[>] Memproses file: {input_file}")
+
+    # --- TAHAP 1: PARSING ---
+    print("[1] Melakukan Parsing & Syntax Check...")
     perjalanan = parse_dsl_file(input_file)
     
     if not perjalanan:
-        print("❌ Parsing gagal! Perbaiki kesalahan sintaks di atas.")
-        sys.exit(1)
+        # Stop jika return None (artinya ada syntax error)
+        print("\n[!] PROSES DIHENTIKAN AKIBAT ERROR SINTAKS.")
+        sys.exit(1) 
     
-    print(f"✅ Parsing berhasil!")
-    print(f"   {perjalanan}")
-    print()
-    
-    # 2. VALIDASI
-    print("🔍 Step 2: Validasi constraints...")
+    print("[OK] Sintaks Valid.")
+
+    # --- TAHAP 2: LOGIC VALIDATION ---
+    print("[2] Melakukan Validasi Logika Bisnis...")
     validator = TravelPlanValidator()
     is_valid, errors = validator.validate(perjalanan)
     
-    if is_valid:
-        print("✅ Validasi berhasil! Tidak ada error.")
-    else:
-        print(f"⚠️  Ditemukan {len(errors)} error validasi:")
-        for error in errors:
-            print(f"   {error}")
-        print()
-        print("⚠️  Lanjutkan generate output meskipun ada error validasi...")
+    if not is_valid:
+        # STOP! Jangan generate report kalau tanggal ngaco.
+        print(f"\n[X] VALIDASI GAGAL: Ditemukan {len(errors)} masalah logika.")
+        print("-" * 60)
+        for err in errors:
+            print(f"   Ref: {err}")
+        print("-" * 60)
+        print("\n[!] PROSES DIHENTIKAN. Silakan perbaiki logika data Anda.")
+        sys.exit(1) # Keluar program disini!
     
-    print()
-    
-    # 3. GENERATE TEXT REPORT
-    print("🔍 Step 3: Generate laporan text...")
-    text_gen = TextGenerator()
-    
-    # Print ke console
-    report = text_gen.generate(perjalanan)
-    print(report)
-    print()
-    
-    # Save ke file
-    output_text = input_file.replace('.dsl', '_report.txt')
-    text_gen.save_to_file(perjalanan, output_text)
-    print()
-    
-    # 4. GENERATE JSON
-    print("🔍 Step 4: Generate JSON output...")
-    json_gen = JSONGenerator()
-    
-    # Print ke console
-    json_output = json_gen.generate(perjalanan)
-    print(json_output)
-    print()
-    
-    # Save ke file
-    output_json = input_file.replace('.dsl', '_output.json')
-    json_gen.save_to_file(perjalanan, output_json)
-    print()
-    
-    # Summary
-    print("=" * 70)
-    print("✅ SELESAI!")
-    print("=" * 70)
-    print(f"📄 Laporan text: {output_text}")
-    print(f"📄 JSON output: {output_json}")
-    print()
+    print("[OK] Logika Valid.")
 
+    # --- TAHAP 3: GENERATION (Hanya sampai sini jika suci dari error) ---
+    print("[3] Generating Output...")
+    
+    # Buat folder output jika belum ada
+    os.makedirs("output", exist_ok=True)
+    
+    # Ambil nama file tanpa path
+    base_name = os.path.basename(input_file).replace('.dsl', '')
+    
+    # Text Report
+    text_gen = TextGenerator()
+    report_file = f"output/{base_name}_report.txt"
+    text_gen.save_to_file(perjalanan, report_file)
+    
+    # JSON Data
+    json_gen = JSONGenerator()
+    json_file = f"output/{base_name}_output.json"
+    json_gen.save_to_file(perjalanan, json_file)
+    
+    print("\n" + "=" * 70)
+    print("[v] SUKSES! Laporan berhasil dibuat.")
+    print(f"[*] Text: {report_file}")
+    print(f"[*] JSON: {json_file}")
+    print("=" * 70)
 
 if __name__ == "__main__":
     main()

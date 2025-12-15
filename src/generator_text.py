@@ -25,72 +25,72 @@ class TextGenerator:
         lines.append("")
         
         # Informasi Perjalanan
-        lines.append(f"📍 Tujuan: {perjalanan.tujuan}")
-        lines.append(f"📅 Tanggal: {perjalanan.tanggalMulai} — {perjalanan.tanggalSelesai}")
+        lines.append(f">> Tujuan: {perjalanan.tujuan}")
+        lines.append(f">> Tanggal: {perjalanan.tanggalMulai} -- {perjalanan.tanggalSelesai}")
         lines.append("")
         
         # Aktivitas
         if perjalanan.aktivitas:
             lines.append("-" * 60)
-            lines.append("🎯 AKTIVITAS")
+            lines.append("[AKTIVITAS]")
             lines.append("-" * 60)
             for idx, aktivitas in enumerate(perjalanan.aktivitas, 1):
                 lines.append(f"{idx}. {aktivitas.namaKegiatan}")
-                lines.append(f"   ⏰ Waktu: {aktivitas.waktuMulai}")
-                lines.append(f"   ⏱️  Durasi: {aktivitas.durasi} menit")
+                lines.append(f"   Waktu: {aktivitas.waktuMulai}")
+                lines.append(f"   Durasi: {aktivitas.durasi} menit")
                 lines.append("")
         
         # Transportasi
         if perjalanan.transportasi:
             lines.append("-" * 60)
-            lines.append("🚗 TRANSPORTASI")
+            lines.append("[TRANSPORTASI]")
             lines.append("-" * 60)
             for idx, trans in enumerate(perjalanan.transportasi, 1):
                 lines.append(f"{idx}. {trans.jenisKendaraan}")
-                lines.append(f"   📝 Detail: {trans.detail}")
-                lines.append(f"   🛫 Berangkat: {trans.waktuBerangkat}")
-                lines.append(f"   🛬 Tiba: {trans.waktuTiba}")
+                lines.append(f"   Detail: {trans.detail}")
+                lines.append(f"   Berangkat: {trans.waktuBerangkat}")
+                lines.append(f"   Tiba: {trans.waktuTiba}")
                 lines.append("")
         
         # Akomodasi
         if perjalanan.akomodasi:
             lines.append("-" * 60)
-            lines.append("🏨 AKOMODASI")
+            lines.append("[AKOMODASI]")
             lines.append("-" * 60)
             for idx, hotel in enumerate(perjalanan.akomodasi, 1):
                 lines.append(f"{idx}. {hotel.namaHotel}")
-                lines.append(f"   📍 Alamat: {hotel.alamat}")
-                lines.append(f"   ✅ Check-in: {hotel.checkIn}")
-                lines.append(f"   ❎ Check-out: {hotel.checkOut}")
+                lines.append(f"   Alamat: {hotel.alamat}")
+                lines.append(f"   Check-in: {hotel.checkIn}")
+                lines.append(f"   Check-out: {hotel.checkOut}")
                 lines.append("")
         
         # ================== STATISTIK PERJALANAN ==================
         lines.append("-" * 60)
-        lines.append("📊 STATISTIK PERJALANAN")
+        lines.append("[STATISTIK PERJALANAN]")
         lines.append("-" * 60)
         
         # Hitung statistik
         stats = self._calculate_statistics(perjalanan)
         
-        lines.append(f"   📋 Jumlah Aktivitas: {stats['jumlah_aktivitas']}")
-        lines.append(f"   🚗 Jumlah Transportasi: {stats['jumlah_transportasi']}")
-        lines.append(f"   🏨 Jumlah Akomodasi: {stats['jumlah_akomodasi']}")
+        lines.append(f"   Jumlah Aktivitas: {stats['jumlah_aktivitas']}")
+        lines.append(f"   Jumlah Transportasi: {stats['jumlah_transportasi']}")
+        lines.append(f"   Jumlah Akomodasi: {stats['jumlah_akomodasi']}")
         lines.append("")
         
         # Total durasi aktivitas
         if stats['total_durasi_menit'] > 0:
-            lines.append(f"   ⏱️  Total Durasi Aktivitas: {stats['total_durasi_formatted']}")
+            lines.append(f"   Total Durasi Aktivitas: {stats['total_durasi_formatted']}")
             lines.append(f"      ({stats['total_durasi_menit']} menit)")
             lines.append("")
         
         # Rata-rata durasi aktivitas
         if stats['rata_rata_durasi'] > 0:
-            lines.append(f"   📈 Rata-rata Durasi per Aktivitas: {stats['rata_rata_durasi']:.0f} menit")
+            lines.append(f"   Rata-rata Durasi per Aktivitas: {stats['rata_rata_durasi']:.0f} menit")
             lines.append("")
         
         # Aktivitas terlama
         if stats['aktivitas_terlama']:
-            lines.append(f"   🏆 Aktivitas Terlama: {stats['aktivitas_terlama']['nama']}")
+            lines.append(f"   Aktivitas Terlama: {stats['aktivitas_terlama']['nama']}")
             lines.append(f"      ({stats['aktivitas_terlama']['durasi']} menit)")
             lines.append("")
         
@@ -159,4 +159,4 @@ class TextGenerator:
         report = self.generate(perjalanan)
         with open(filename, 'w', encoding='utf-8') as f:
             f.write(report)
-        print(f"✅ Laporan text berhasil disimpan ke: {filename}")
+        print(f"[OK] Laporan text berhasil disimpan ke: {filename}")

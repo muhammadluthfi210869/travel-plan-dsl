@@ -1,0 +1,46 @@
+{
+  "perjalanan": {
+    "tujuan": "Yogyakarta",
+    "tanggalMulai": "5 Maret 2026",
+    "tanggalSelesai": "6 Maret 2026",
+    "aktivitas": [
+      {
+        "namaKegiatan": "Mengunjungi Candi Borobudur",
+        "waktuMulai": "08:00",
+        "durasi": 240
+      },
+      {
+        "namaKegiatan": "Belanja di Malioboro",
+        "waktuMulai": "14:00",
+        "durasi": 180
+      },
+      {
+        "namaKegiatan": "Makan Gudeg Yu Djum",
+        "waktuMulai": "19:00",
+        "durasi": 60
+      }
+    ],
+    "transportasi": [
+      {
+        "jenisKendaraan": "Kereta Api",
+        "detail": "Argo Lawu Eksekutif",
+        "waktuBerangkat": "06:00",
+        "waktuTiba": "07:00"
+      },
+      {
+        "jenisKendaraan": "Rental Mobil",
+        "detail": "Toyota Avanza",
+        "waktuBerangkat": "08:00",
+        "waktuTiba": "20:00"
+      }
+    ],
+    "akomodasi": [
+      {
+        "namaHotel": "Hotel Tentrem",
+        "alamat": "Jalan Malioboro 10",
+        "checkIn": "11:00",
+        "checkOut": "12:00"
+      }
+    ]
+  }
+}
