@@ -1,474 +1,115 @@
-# 🌍 DSL Perencanaan Perjalanan - ANTLR + Python
+# 🌍 Travel Plan DSL
 
-**Domain-Specific Language (DSL)** untuk perencanaan perjalanan yang dibangun menggunakan **ANTLR** dan **Python**.
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![ANTLR](https://img.shields.io/badge/ANTLR-4.13-E34F26)](https://www.antlr.org/)
+[![Tests](https://img.shields.io/badge/tests-21%20passing-2ea44f?logo=pytest&logoColor=white)](tests/)
 
-Proyek ini merupakan implementasi lengkap DSL yang mencakup:
-- ✅ Grammar ANTLR (.g4)
-- ✅ Parser & Lexer (auto-generated)
-- ✅ Python Model Classes
-- ✅ Visitor Pattern untuk konversi Parse Tree
-- ✅ Validator dengan Constraint Checking
-- ✅ Text Generator (mirip MPS TextGen)
-- ✅ JSON Generator
-- ✅ Unit Tests (pytest)
-- ✅ Contoh file DSL
+A small domain-specific language for writing travel itineraries in plain text. A compiler checks the
+plan against business rules, then generates a text report and JSON.
 
----
+> **Team project (Tugas Besar):** Advanced Programming course (*Pemrograman Lanjut*), Informatics Engineering, Politeknik Negeri Bandung, semester 3.
+<!-- TODO(Luthfi): add your specific contribution and the team members' names here. -->
 
-## 📋 Daftar Isi
+## The problem
 
-1. [Struktur Project](#struktur-project)
-2. [Instalasi](#instalasi)
-3. [Cara Menggunakan](#cara-menggunakan)
-4. [Spesifikasi DSL](#spesifikasi-dsl)
-5. [Constraint Rules](#constraint-rules)
-6. [Testing](#testing)
-7. [Arsitektur](#arsitektur)
-8. [Diagram Alur](#diagram-alur)
+Itineraries usually live in free-form documents, so mistakes such as an end date before the start date,
+arriving before departing, or checking out before checking in only show up when the trip is already
+under way. Writing the plan in a DSL makes those rules **machine-checkable at the moment the plan is written**.
+It is the same idea as validating a business form before it is saved.
 
----
+## Example
 
-## 📁 Struktur Project
+```text
+Perjalanan: Yogyakarta
+Mulai: 5 Maret 2026
+Selesai: 6 Maret 2026
 
-```
-TravelPlanDSL/
-├── TravelPlan.g4              # Grammar ANTLR
-├── generate_parser.ps1        # Script generate parser
-├── main.py                    # Main script
-├── requirements.txt           # Python dependencies
-├── README.md                  # Dokumentasi
-│
-├── src/                       # Source code Python
-│   ├── model.py              # Model classes (Perjalanan, Aktivitas, dll)
-│   ├── visitor.py            # Visitor untuk konversi parse tree
-│   ├── validator.py          # Validator dengan constraint checking
-│   ├── generator_text.py     # Text generator (TextGen)
-│   └── generator_json.py     # JSON generator
-│
-├── parser/                    # Generated parser (auto-generated oleh ANTLR)
-│   ├── TravelPlanLexer.py
-│   ├── TravelPlanParser.py
-│   └── TravelPlanVisitor.py
-│
-├── examples/                  # Contoh file DSL
-│   └── contoh.dsl
-│
-└── tests/                     # Unit tests
-    ├── test_parser.py
-    ├── test_validator.py
-    └── test_generator.py
-```
+Aktivitas: Mengunjungi Candi Borobudur
+WaktuMulai: 08:00
+Durasi: 240
 
----
+Transportasi: Kereta Api
+Detail: Argo Lawu Eksekutif
+Berangkat: 06:00
+Tiba: 07:00
 
-## 🚀 Instalasi
-
-### 1. Install Java (untuk ANTLR)
-
-ANTLR memerlukan Java Runtime. Download dan install dari:
-- https://www.oracle.com/java/technologies/downloads/
-
-Verifikasi instalasi:
-```powershell
-java -version
-```
-
-### 2. Install ANTLR
-
-**Cara 1: Menggunakan pip (Recommended)**
-```powershell
-pip install antlr4-tools
-```
-
-**Cara 2: Manual Download**
-1. Download ANTLR JAR dari https://www.antlr.org/download.html
-2. Set CLASSPATH environment variable
-
-### 3. Install Python Dependencies
-
-```powershell
-pip install -r requirements.txt
-```
-
-Dependencies yang diinstall:
-- `antlr4-python3-runtime` - Runtime untuk parser ANTLR
-- `pytest` - Framework untuk unit testing
-
-### 4. Generate Parser dari Grammar
-
-Jalankan script generate parser:
-
-```powershell
-.\generate_parser.ps1
-```
-
-Atau manual:
-```powershell
-antlr4 -Dlanguage=Python3 TravelPlan.g4 -o parser -visitor
-```
-
----
-
-## 💻 Cara Menggunakan
-
-### 1. Jalankan Program dengan File DSL
-
-```powershell
-python main.py examples/contoh.dsl
-```
-
-Output:
-- ✅ Parsing DSL
-- ✅ Validasi constraints
-- ✅ Generate laporan text
-- ✅ Generate JSON output
-
-### 2. Output Files
-
-Setelah menjalankan program, akan dihasilkan:
-- `examples/contoh_report.txt` - Laporan text
-- `examples/contoh_output.json` - Output JSON
-
-### 3. Contoh Output
-
-**Text Report:**
-```
-============================================================
-LAPORAN PERENCANAAN PERJALANAN
-============================================================
-
-📍 Tujuan: Bali
-📅 Tanggal: 25 Desember 2025 — 30 Desember 2025
-
-------------------------------------------------------------
-🎯 AKTIVITAS
-------------------------------------------------------------
-1. Snorkeling
-   ⏰ Waktu: 10:00
-   ⏱️  Durasi: 120 menit
-...
-```
-
-**JSON Output:**
-```json
-{
-  "perjalanan": {
-    "tujuan": "Bali",
-    "tanggalMulai": "25 Desember 2025",
-    "tanggalSelesai": "30 Desember 2025",
-    "aktivitas": [...],
-    "transportasi": [...],
-    "akomodasi": [...]
-  }
-}
-```
-
----
-
-## 📝 Spesifikasi DSL
-
-### Concepts
-
-DSL ini memiliki 4 concepts utama:
-
-#### 1. **Perjalanan** (Root Concept)
-```
-Perjalanan: <tujuan>
-Mulai: <tanggal>
-Selesai: <tanggal>
-```
-
-Properties:
-- `tujuan` : string
-- `tanggalMulai` : string
-- `tanggalSelesai` : string
-
-Children:
-- `aktivitas[]` : Aktivitas
-- `transportasi[]` : Transportasi
-- `akomodasi[]` : Akomodasi
-
-#### 2. **Aktivitas**
-```
-Aktivitas: <nama kegiatan>
-WaktuMulai: <HH:MM>
-Durasi: <menit>
-```
-
-Properties:
-- `namaKegiatan` : string
-- `waktuMulai` : string (format HH:MM)
-- `durasi` : string (angka dalam menit)
-
-#### 3. **Transportasi**
-```
-Transportasi: <jenis kendaraan>
-Detail: <detail>
-Berangkat: <HH:MM>
-Tiba: <HH:MM>
-```
-
-Properties:
-- `jenisKendaraan` : string
-- `detail` : string
-- `waktuBerangkat` : string (format HH:MM)
-- `waktuTiba` : string (format HH:MM)
-
-#### 4. **Akomodasi**
-```
-Akomodasi: <nama hotel>
-Alamat: <alamat>
-CheckIn: <HH:MM>
-CheckOut: <HH:MM>
-```
-
-Properties:
-- `namaHotel` : string
-- `alamat` : string
-- `checkIn` : string (format HH:MM)
-- `checkOut` : string (format HH:MM)
-
-### Contoh File DSL Lengkap
-
-```dsl
-Perjalanan: Bali
-Mulai: 25 Desember 2025
-Selesai: 30 Desember 2025
-
-Aktivitas: Snorkeling
-WaktuMulai: 10:00
-Durasi: 120
-
-Aktivitas: Surfing
-WaktuMulai: 14:00
-Durasi: 90
-
-Transportasi: Pesawat
-Detail: Garuda Indonesia GA-123
-Berangkat: 08:00
-Tiba: 10:00
-
-Akomodasi: Hotel Nusantara
-Alamat: Jalan Kuta Raya 123
-CheckIn: 13:00
+Akomodasi: Hotel Tentrem
+Alamat: Jalan Malioboro 10
+CheckIn: 11:00
 CheckOut: 12:00
 ```
 
----
+A valid plan compiles to a text report and [JSON](output/yogyakarta_output.json):
 
-## ✅ Constraint Rules
-
-Validator akan memeriksa constraint berikut:
-
-### 1. **Tujuan tidak boleh kosong**
-```python
-❌ Perjalanan:           # Error: tujuan kosong
-✅ Perjalanan: Bali      # Valid
+```text
+$ python main.py examples/yogyakarta.dsl
+[1] Melakukan Parsing & Syntax Check...   [OK] Sintaks Valid.
+[2] Melakukan Validasi Logika Bisnis...   [OK] Logika Valid.
+[3] Generating Output...
+[OK] Laporan text berhasil disimpan ke: output/yogyakarta_report.txt
+[OK] JSON berhasil disimpan ke: output/yogyakarta_output.json
 ```
 
-### 2. **tanggalMulai ≤ tanggalSelesai**
-```python
-❌ Mulai: 10 Januari 2025
-   Selesai: 5 Januari 2025    # Error: tanggal mulai > selesai
+An invalid plan is rejected with a precise message (fail-fast):
 
-✅ Mulai: 5 Januari 2025
-   Selesai: 10 Januari 2025   # Valid
+```text
+$ python main.py examples/test_error_tanggal.dil
+[OK] Sintaks Valid.
+[X] VALIDASI GAGAL: Ditemukan 1 masalah logika.
+   Ref: [X] [RENTANG TANGGAL] Tanggal selesai '5 Desember 2025' TIDAK BOLEH lebih awal
+        dari tanggal mulai '10 Desember 2025'. Rentang tanggal tidak valid!
+[!] PROSES DIHENTIKAN. Silakan perbaiki logika data Anda.
 ```
 
-### 3. **waktuBerangkat < waktuTiba**
-```python
-❌ Berangkat: 15:00
-   Tiba: 14:00                # Error: berangkat >= tiba
+## Features
 
-✅ Berangkat: 08:00
-   Tiba: 10:00                # Valid
+- **Grammar** ([`TravelPlan.g4`](TravelPlan.g4)) with four concepts: trip, activity, transport, accommodation
+- **Visitor** that turns the parse tree into typed Python model classes
+- **Validator** with business rules:
+  - the trip destination is required, and the date range must be valid
+  - an activity's duration is a positive whole number and its time is `HH:MM`
+  - for transport, arrival comes after departure
+  - for accommodation, check-out comes after check-in
+  - names may not contain suspicious characters
+- **Syntax errors** reported by a custom ANTLR error listener
+- **Generators** for a text report and JSON
+- **21 unit tests** (parser, validator, generators) with pytest, plus example files for each error type in [`examples/`](examples)
+
+## Tech stack
+
+Python · ANTLR 4 · pytest
+
+## Getting started
+
+```bash
+pip install -r requirements.txt
+python main.py examples/yogyakarta.dsl     # valid plan → output/
+python main.py examples/test_error_durasi.dil   # see a validation error
+python -m pytest -q                         # 21 passed
 ```
 
-### 4. **Durasi harus angka positif**
-```python
-❌ Durasi: abc              # Error: bukan angka
-❌ Durasi: -30              # Error: negatif
-✅ Durasi: 120              # Valid
-```
+The generated parser is committed in `parser/`. To regenerate it after changing the grammar, you need
+Java and ANTLR 4.13: run `./generate_parser.ps1`.
 
-### 5. **checkIn ≤ checkOut**
-```python
-❌ CheckIn: 15:00
-   CheckOut: 10:00          # Error: check-in > check-out
-
-✅ CheckIn: 13:00
-   CheckOut: 12:00          # Valid (hari berbeda)
-```
-
----
-
-## 🧪 Testing
-
-### Jalankan Semua Tests
-
-```powershell
-pytest tests/ -v
-```
-
-### Jalankan Test Spesifik
-
-```powershell
-# Test parser saja
-pytest tests/test_parser.py -v
-
-# Test validator saja
-pytest tests/test_validator.py -v
-
-# Test generator saja
-pytest tests/test_generator.py -v
-```
-
-### Test Coverage
-
-```powershell
-pytest tests/ --cov=src --cov-report=html
-```
-
----
-
-## 🏗️ Arsitektur
-
-### 1. **Grammar Layer (ANTLR)**
-- `TravelPlan.g4` - Definisi grammar DSL
-- Lexer rules untuk tokenization
-- Parser rules untuk struktur syntax
-
-### 2. **Parser Layer (Auto-generated)**
-- `TravelPlanLexer.py` - Tokenizer
-- `TravelPlanParser.py` - Parser
-- `TravelPlanVisitor.py` - Base visitor class
-
-### 3. **Model Layer**
-- `model.py` - Python dataclasses untuk representasi data
-- Classes: `Perjalanan`, `Aktivitas`, `Transportasi`, `Akomodasi`
-
-### 4. **Visitor Layer**
-- `visitor.py` - Implementasi visitor pattern
-- Konversi parse tree → Python objects
-
-### 5. **Validation Layer**
-- `validator.py` - Constraint checking
-- Business rules validation
-
-### 6. **Generation Layer**
-- `generator_text.py` - Text report generator (TextGen)
-- `generator_json.py` - JSON output generator
-
-### 7. **Application Layer**
-- `main.py` - Orchestration & CLI
-
----
-
-## 📊 Diagram Alur
+## Project structure
 
 ```
-┌─────────────────┐
-│   File DSL      │
-│  (contoh.dsl)   │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│  ANTLR Lexer    │ ◄─── TravelPlan.g4
-│  Tokenization   │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│  ANTLR Parser   │ ◄─── TravelPlan.g4
-│  Parse Tree     │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│    Visitor      │ ◄─── visitor.py
-│ Parse Tree →    │
-│ Python Objects  │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│   Validator     │ ◄─── validator.py
-│  Constraints    │
-└────────┬────────┘
-         │
-         ├─────────────────┐
-         │                 │
-         ▼                 ▼
-┌─────────────────┐ ┌─────────────────┐
-│ Text Generator  │ │ JSON Generator  │
-│   (TextGen)     │ │                 │
-└────────┬────────┘ └────────┬────────┘
-         │                   │
-         ▼                   ▼
-┌─────────────────┐ ┌─────────────────┐
-│  report.txt     │ │  output.json    │
-└─────────────────┘ └─────────────────┘
+TravelPlan.g4        grammar
+parser/              ANTLR-generated lexer/parser/visitor
+src/visitor.py       parse tree → model
+src/model.py         Perjalanan, Aktivitas, Transportasi, Akomodasi
+src/validator.py     business rules
+src/generator_*.py   text and JSON output
+src/error_listener.py  readable syntax errors
+tests/               pytest suites
+examples/            valid plans and one file per error type
 ```
 
----
+## What I learned / key decisions
 
-## 🎓 Konsep yang Diimplementasikan
+- **Separate syntax from business rules.** The grammar only decides *shape*; `validator.py` decides *meaning*. New rules don't touch the parser. This is the same split as form schema vs. business validation in an ERP.
+- **Visitor pattern for outputs.** Converting the parse tree into plain model objects once means every generator (text, JSON, …) works on the same clean model.
+- **Fail fast, explain clearly.** Errors name the field and the rule that was broken, because the user is a planner, not a programmer.
+- **One example per failure mode.** Keeping an example file for every error type makes behaviour easy to demonstrate and to regression-test.
 
-### 1. **ANTLR Grammar**
-- Lexer rules (keywords, tokens)
-- Parser rules (struktur syntax)
-- Context-free grammar
-
-### 2. **Visitor Pattern**
-- Traversal parse tree
-- Konversi ke domain objects
-
-### 3. **Constraint Validation**
-- Business rules
-- Data validation
-- Error reporting
-
-### 4. **Code Generation**
-- TextGen (human-readable)
-- JSON (machine-readable)
-
-### 5. **Testing**
-- Unit tests
-- Integration tests
-- Test-driven development
-
----
-
-## 📚 Referensi
-
-- **ANTLR Documentation**: https://www.antlr.org/
-- **ANTLR Python Target**: https://github.com/antlr/antlr4/blob/master/doc/python-target.md
-- **JetBrains MPS**: https://www.jetbrains.com/mps/
-
----
-
-## 👨‍💻 Author
-
-**Luthfi**  
-Politeknik Negeri Bandung  
-Mata Kuliah: Pemrograman Lanjut (PLP)  
-Semester 3
-
----
-
-## 📄 License
-
-Educational Project - Politeknik Negeri Bandung
-
----
-
-## 🙏 Acknowledgments
-
-- ANTLR Team untuk framework parser yang powerful
-- JetBrains untuk inspirasi MPS
-- Dosen PLP untuk guidance
-
----
-
-**Happy Coding! 🚀**
+<sub>The full Indonesian guide with the complete DSL specification is in [`docs/GUIDE_ID.md`](docs/GUIDE_ID.md).</sub>
